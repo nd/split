@@ -1,6 +1,6 @@
 plugins {
   id 'java'
-  id 'org.jetbrains.kotlin.jvm' version '2.3.0'
+  id 'org.jetbrains.kotlin.jvm' version '2.4.21'
   id 'org.jetbrains.intellij.platform' version '2.20.1'
 }
 
@@ -13,7 +13,10 @@ repositories {
 
 dependencies {
   intellijPlatform {
-    intellijIdea('2026.3.1')
+    // 271 is not published yet, so build against a locally installed IDE (e.g. a Toolbox EAP).
+    // Override the location with -PlocalIdePath=/path/to/idea
+    local(providers.gradleProperty('localIdePath')
+      .orElse(System.getProperty('user.home') + '/.local/share/JetBrains/Toolbox/apps/intellij-idea'))
   }
 }
 
@@ -21,19 +24,8 @@ intellijPlatform {
   buildSearchableOptions = false
   pluginConfiguration {
     ideaVersion {
-      sinceBuild = '263.8311'
-      untilBuild = '263.*'
-    }
-  }
-}
-
-// Runs the plugin (built against 2026.3.1) in a locally installed IDE, e.g. a 271 EAP from Toolbox.
-// Override the location with -PlocalIdePath=/path/to/idea
-intellijPlatformTesting {
-  runIde {
-    register('runLocalIde') {
-      localPath = file(providers.gradleProperty('localIdePath')
-        .getOrElse("${System.getProperty('user.home')}/.local/share/JetBrains/Toolbox/apps/intellij-idea"))
+      sinceBuild = '271.5169'
+      untilBuild = provider { null }
     }
   }
 }

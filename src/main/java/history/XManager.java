@@ -9,10 +9,11 @@ import com.intellij.openapi.editor.RangeMarker;
 import com.intellij.openapi.fileEditor.*;
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx;
 import com.intellij.openapi.fileEditor.ex.FileEditorWithProvider;
-import com.intellij.openapi.fileEditor.ex.PlaceInfo;
+import com.intellij.openapi.fileEditor.history.PlaceInfo;
+import com.intellij.openapi.fileEditor.history.RecentPlacesListener;
 import com.intellij.openapi.fileEditor.impl.EditorComposite;
 import com.intellij.openapi.fileEditor.impl.EditorWindow;
-import com.intellij.openapi.fileEditor.impl.IdeDocumentHistoryImpl;
+import com.intellij.openapi.fileEditor.history.IdeDocumentHistoryImpl;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.util.ArrayUtil;
@@ -47,9 +48,9 @@ public final class XManager implements Disposable {
             "Find Next / Move to Next Occurrence",
             "Find Previous / Move to Previous Occurrence"
     );
-    bus.subscribe(IdeDocumentHistoryImpl.RecentPlacesListener.TOPIC, new IdeDocumentHistoryImpl.RecentPlacesListener() {
+    bus.subscribe(RecentPlacesListener.TOPIC, new RecentPlacesListener() {
       @Override
-      public void recentPlaceAdded(@NotNull IdeDocumentHistoryImpl.PlaceInfo commandStartPlace, boolean isChanged) {
+      public void recentPlaceAdded(@NotNull PlaceInfo commandStartPlace, boolean isChanged, @Nullable Object groupId) {
         // it is called from command finished, so we can use the name stored in beforeCommandFinished
         String commandName = myFinishingCommandName.getAndSet(null);
         if (commandName != null && excludedCommands.contains(commandName)) {
@@ -58,7 +59,7 @@ public final class XManager implements Disposable {
         EditorWindow window = commandStartPlace.getWindow();
         if (!isChanged && window != null) {
           cleanObsoleteHistories();
-          getHistory(window).addPlace(commandStartPlace.getPlace());
+          getHistory(window).addPlace(commandStartPlace);
         }
         PlaceInfo commandEndPlace = getCurrentPlaceInfo(project);
         EditorWindow endWindow = commandEndPlace != null ? commandEndPlace.getWindow() : null;
@@ -68,7 +69,7 @@ public final class XManager implements Disposable {
       }
 
       @Override
-      public void recentPlaceRemoved(@NotNull IdeDocumentHistoryImpl.PlaceInfo changePlace, boolean isChanged) {
+      public void recentPlaceRemoved(@NotNull PlaceInfo changePlace, boolean isChanged) {
       }
     });
   }
@@ -88,7 +89,7 @@ public final class XManager implements Disposable {
 
   void addCurrentPlace(@Nullable EditorWindow window) {
     XWindowHistory history = window != null ? getHistory(window) : null;
-    PlaceInfo place = history != null ? getPlaceInfo(window.getManager().getProject(), window) : null;
+    PlaceInfo place = history != null ? getPlaceInfo(myProject, window) : null;
     if (place != null) {
       history.addPlace(place);
     }
