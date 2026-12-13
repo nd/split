@@ -1,33 +1,43 @@
-buildscript {
-    ext.kotlin_version = '1.9.0'
-    repositories {
-        mavenCentral()
-    }
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
 plugins {
-  id 'org.jetbrains.intellij' version '1.11.0'
   id 'java'
+  id 'org.jetbrains.kotlin.jvm' version '2.3.0'
+  id 'org.jetbrains.intellij.platform' version '2.20.1'
 }
 
 repositories {
   mavenCentral()
+  intellijPlatform {
+    defaultRepositories()
+  }
 }
 
-apply plugin: 'idea'
-apply plugin: 'kotlin'
-apply plugin: 'org.jetbrains.intellij'
-apply plugin: 'java'
-
-intellij {
-  version = '232-EAP-SNAPSHOT'
-  updateSinceUntilBuild = false
-}
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+  intellijPlatform {
+    intellijIdea('2026.3.1')
+  }
 }
+
+intellijPlatform {
+  buildSearchableOptions = false
+  pluginConfiguration {
+    ideaVersion {
+      sinceBuild = '263.8311'
+      untilBuild = '263.*'
+    }
+  }
+}
+
+// Runs the plugin (built against 2026.3.1) in a locally installed IDE, e.g. a 271 EAP from Toolbox.
+// Override the location with -PlocalIdePath=/path/to/idea
+intellijPlatformTesting {
+  runIde {
+    register('runLocalIde') {
+      localPath = file(providers.gradleProperty('localIdePath')
+        .getOrElse("${System.getProperty('user.home')}/.local/share/JetBrains/Toolbox/apps/intellij-idea"))
+    }
+  }
+}
+
 kotlin {
-    jvmToolchain(17)
+  jvmToolchain(25)
 }
